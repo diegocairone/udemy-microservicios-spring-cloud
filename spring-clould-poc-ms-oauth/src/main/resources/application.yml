@@ -1,0 +1,41 @@
+server:
+  port: 9100
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:${random.value}
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+
+logging:
+  level:
+    org.springframework.security: trace
+
+#spring:
+#  security:
+#    user:
+#      name: user1
+#      password: asd123
+#    oauth2:
+#      authorizationserver:
+#        client:
+#          gateway-app:
+#            registration:
+#              client-id: "gateway-app"
+#              client-secret: "{noop}12345"
+#              client-authentication-methods:
+#                - "client_secret_basic"
+#              authorization-grant-types:
+#                - "authorization_code"
+#                - "refresh_token"
+#              redirect-uris:
+#                - "http://127.0.0.1:8090/login/oauth2/code/gateway-app"
+#                - "http://127.0.0.1:8090/authorized"
+#              post-logout-redirect-uris:
+#                - "http://127.0.0.1:9100/"
+#              scopes:
+#                - "openid"
+#                - "profile"
+#            require-authorization-consent: false

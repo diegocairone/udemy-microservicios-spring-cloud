@@ -1,0 +1,69 @@
+management:
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+#logging:
+#  pattern:
+#    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg [traceId=%X{traceId}, spanId=%X{spanId}]%n"
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://127.0.0.1:9100
+      client:
+        registration:
+          client-app:
+            provider: spring
+            client-id: gateway-app
+            client-secret: 12345
+            authorization-grant-type: authorization_code
+            redirect-uri: http://127.0.0.1:8090/authorized
+            scope:
+              - openid
+              - profile
+              - write
+              - read
+            client-name: client-app
+        provider:
+          spring:
+            issuer-uri: http://127.0.0.1:9100
+  cloud:
+    gateway:
+      routes:
+        - id: msvc-users
+          uri: lb://msvc-users
+          predicates:
+            Path=/api/users/**
+          filters:
+            StripPrefix=2
+        - id: msvc-oauth
+          uri: lb://msvc-oauth
+          predicates:
+            Path=/api/security/**
+          filters:
+            StripPrefix=2
+        - id: msvc-products
+          uri: lb://msvc-products
+          predicates:
+            - Path=/api/products/**
+          filters:
+           - StripPrefix=2
+#           - SampleCookie=Hello from Gateway, X-My-Cookie, MyCookieValue
+#            - name: SampleCookie
+#              args:
+#                message: "Hello from Gateway"
+#                name: "X-My-Cookie"
+#                value: "MyCookieValue"
+        - id: msvc-items
+          uri: lb://msvc-items
+          predicates:
+            - Path=/api/items/**
+          filters:
+            - StripPrefix=2
+            - AddRequestHeader=X-Request-Foo, Bar
+            - AddResponseHeader=X-Response-Foo, Bar
+            - AddRequestParameter=foo, bar
+            # To modify instead of adding headers, use SetRequestHeader and SetResponseHeader
+            - SetResponseHeader=X-Response-Foo, Bar
